@@ -1,10 +1,19 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 
-function FormSignIn() {
+function FormSignIn(props) {
+  const { onSubmit } = props;
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit(email, password);
+  };
+
   return (
     <div className="mt-8">
-      <form action="">
+      <form onSubmit={handleSubmit}>
         <div>
           <label htmlFor="email" className="block text-sm">
             Email address
@@ -15,6 +24,8 @@ function FormSignIn() {
             placeholder="hello@example.com"
             name="email"
             id="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
           />
         </div>
 
@@ -28,6 +39,8 @@ function FormSignIn() {
             name="password"
             id="password"
             placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
         </div>
 

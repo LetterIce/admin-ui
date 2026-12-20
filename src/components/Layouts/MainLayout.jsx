@@ -5,6 +5,8 @@ import Logo from "../Elements/Logo";
 import Input from "../Elements/Input";
 import Icon from "../Elements/Icon";
 import { ThemeContext } from "../../context/themeContext";
+import { AuthContext } from "../../context/authContext";
+import { logoutService } from "../../services/authService";
 
 function MainLayout(props) {
   const { children } = props;
@@ -18,6 +20,19 @@ function MainLayout(props) {
   ];
 
   const { theme, setTheme } = useContext(ThemeContext);
+  const { user, logout } = useContext(AuthContext);
+
+  const handleLogout = async () => {
+    try {
+      await logoutService();
+      logout();
+    } catch (err) {
+      console.error(err);
+      if (err.status === 401) {
+        logout();
+      }
+    }
+  };
 
   const menu = [
     { id: 1, name: "Overview", icon: <Icon.Overview />, link: "/" },
@@ -74,20 +89,20 @@ function MainLayout(props) {
                 ))}
               </div>
             </div>
-            <NavLink
-              to="/login"
-              className="flex bg-special-bg3 text-white px-4 py-3 rounded-md"
+            <div
+              onClick={handleLogout}
+              className="flex bg-special-bg3 text-white px-4 py-3 rounded-md cursor-pointer"
             >
               <div className="mx-auto sm:mx-0 text-primary">
                 <Icon.Logout />
               </div>
               <div className="ms-3 hidden sm:block">Logout</div>
-            </NavLink>
+            </div>
             <div className="border my-10 border-b-special-bg"></div>
             <div className="flex justify-between items-center">
               <div>Avatar</div>
               <div className="hidden sm:block">
-                Username
+                {user?.name}
                 <br />
                 View Profile
               </div>
@@ -100,7 +115,7 @@ function MainLayout(props) {
         <div className="bg-special-mainBg flex-1 flex flex-col">
           <header className="border-b border-gray-05 px-6 py-7 flex justify-between items-center">
             <div className="flex items-center">
-              <div className="font-bold text-2xl me-6">Username</div>
+              <div className="font-bold text-2xl me-6">{user?.name}</div>
               <div className="text-gray-03 flex items-center">
                 <Icon.ChevronRight /> May 19, 2023
               </div>
